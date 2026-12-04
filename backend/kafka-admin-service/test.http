@@ -1,0 +1,21 @@
+@baseUrl = http://localhost:8080
+@apiPrefix = {{baseUrl}}/api/v1/kafka/admin
+
+@topicName = productos360.eventos.prueba
+
+### Listar todos los topics
+GET {{apiPrefix}}/topics
+Accept: application/json
+
+### Crear un topic
+POST {{apiPrefix}}/topics
+Content-Type: application/json
+Accept: application/json
+
+{
+    "name": "{{topicName}}"
+}
+
+### Consultar un topic específico (pendiente de implementar)
+GET {{apiPrefix}}/topics/{{topicName}}
+Accept: application/json

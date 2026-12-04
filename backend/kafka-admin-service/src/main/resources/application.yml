@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: kafka-admin-service
+
+server:
+  port: ${SERVER_PORT:8080}
+
+app:
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9094}
+
+    admin:
+      defaults:
+        partitions: 3
+        replication-factor: 1
+        min-insync-replicas: 1
