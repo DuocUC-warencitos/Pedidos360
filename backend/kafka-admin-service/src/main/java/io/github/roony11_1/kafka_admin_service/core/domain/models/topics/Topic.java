@@ -1,4 +1,4 @@
-package io.github.roony11_1.kafka_admin_service.core.domain.models;
+package io.github.roony11_1.kafka_admin_service.core.domain.models.topics;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
