@@ -11,12 +11,16 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import io.github.roony11_1.kafka_admin_service.api.dto.request.TopicRequest;
+import io.github.roony11_1.kafka_admin_service.api.dto.response.PartitionResponse;
+import io.github.roony11_1.kafka_admin_service.api.dto.response.TopicDescriptionResponse;
 import io.github.roony11_1.kafka_admin_service.api.dto.response.TopicResponse;
 import io.github.roony11_1.kafka_admin_service.core.application.service.TopicService;
 import io.github.roony11_1.kafka_admin_service.core.domain.models.topics.Topic;
+import io.github.roony11_1.kafka_admin_service.core.domain.models.topics.TopicDescription;
 import lombok.RequiredArgsConstructor;
 import reactor.core.publisher.Mono;
 
@@ -30,6 +34,23 @@ public class TopicController
     private final Function<Topic, TopicResponse> topicResponseMapper = topic -> 
         new TopicResponse(topic.getName(), topic.getPartitions(), topic.getReplicationFactor());
 
+    private final Function<TopicDescription, TopicDescriptionResponse> topicDescriptionResponseMapper = description ->
+    {
+        List<PartitionResponse> partitions = description.getPartitions().stream()
+            .map(partition -> new PartitionResponse(
+                partition.getPartition(),
+                partition.getLeader(),
+                partition.getReplicas(),
+                partition.getIsr()))
+            .toList();
+
+        return new TopicDescriptionResponse(
+            topicResponseMapper.apply(description.getTopic()),
+            description.isInternal(),
+            partitions
+        );
+    };
+
     @GetMapping
     public Mono<ResponseEntity<List<TopicResponse>>> listTopics()
     {
@@ -41,9 +62,9 @@ public class TopicController
     }
 
     @PostMapping
-    public Mono<ResponseEntity<TopicResponse>> crearTopic(@RequestBody  TopicRequest request)
+    public Mono<ResponseEntity<TopicResponse>> createTopic(@RequestBody  TopicRequest request)
     {
-        return topicService.createTopic(request.name(), request.partitions(), request.replicationFactor())
+        return topicService.createTopic(new Topic(request.name(), request.partitions(), request.replicationFactor()))
             .map(topicResponseMapper::apply)
             .map(response -> ResponseEntity.status(HttpStatus.CREATED).body(response));
     }
@@ -52,6 +73,30 @@ public class TopicController
     public Mono<ResponseEntity<Void>> deleteTopic(@PathVariable String name)
     {
         return topicService.deleteTopic(name)
-            .map(response -> ResponseEntity.noContent().build());
+            .thenReturn(ResponseEntity.noContent().build());
+    }
+
+    @GetMapping("/{name}")
+    public Mono<ResponseEntity<TopicResponse>> findByName(@PathVariable String name)
+    {
+        return topicService.findByName(name)
+            .map(topicResponseMapper::apply)
+            .map(ResponseEntity::ok);
+    }
+
+    @RequestMapping(value = "/{name}", method = RequestMethod.HEAD)
+    public Mono<ResponseEntity<Void>> existsByName(@PathVariable String name)
+    {
+        return topicService.existsTopic(name)
+            .map(exists -> exists ? 
+                ResponseEntity.ok().<Void>build() : ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/{name}/description")
+    public Mono<ResponseEntity<TopicDescriptionResponse>> describeTopic(@PathVariable String name)
+    {
+        return topicService.describeTopic(name)
+            .map(topicDescriptionResponseMapper::apply)
+            .map(ResponseEntity::ok);
     }
 }

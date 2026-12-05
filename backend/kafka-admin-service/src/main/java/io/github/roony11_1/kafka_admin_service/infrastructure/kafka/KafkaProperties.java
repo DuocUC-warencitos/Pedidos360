@@ -13,7 +13,7 @@ public record KafkaProperties(
 
     public record Defaults(
         int partitions,
-        short replicationFactor,
+        int replicationFactor,
         int minInsyncReplicas)
     {
     }

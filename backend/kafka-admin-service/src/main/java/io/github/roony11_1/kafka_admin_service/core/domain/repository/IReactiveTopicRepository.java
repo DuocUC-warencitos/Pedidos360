@@ -12,7 +12,8 @@ public interface IReactiveTopicRepository
     Mono<Topic> findByName(String name);
     Mono<Boolean> existsByName(String name);
     Mono<TopicDescription> describe(String name);
+    Mono<Topic> save(Topic topic);
     Mono<Topic> create(String name, int partitions, short replicationFactor);
     Mono<Void> delete(String name);
-    Mono<Topic> update(String name);
+    Mono<Topic> update(Topic topic);
 }
