@@ -21,6 +21,11 @@ export const adminRoutes: Routes = [
 					import('./rabbit-mq/rabbitmq-admin.routes').then((m) => m.rabbitmqAdminRoutes),
 			},
 			{
+				path: 'kafka',
+				loadChildren: () =>
+					import('./kafka/kafka-admin.routes').then((m) => m.kafkaAdminRoutes),
+			},
+			{
 				path: 'productos',
 				loadChildren: () =>
 					import('./productos/producto-admin.routes').then((m) => m.productoAdminRoutes),

@@ -4,17 +4,6 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 @ConfigurationProperties(prefix = "app.kafka")
 public record KafkaProperties(
-    String bootstrapServers,
-    Admin admin)
+    String bootstrapServers)
 {
-    public record Admin(Defaults defaults)
-    {
-    }
-
-    public record Defaults(
-        int partitions,
-        int replicationFactor,
-        int minInsyncReplicas)
-    {
-    }
 }

@@ -9,7 +9,6 @@ import io.github.roony11_1.kafka_admin_service.core.domain.models.exception.Topi
 import io.github.roony11_1.kafka_admin_service.core.domain.models.topics.Topic;
 import io.github.roony11_1.kafka_admin_service.core.domain.models.topics.TopicDescription;
 import io.github.roony11_1.kafka_admin_service.core.domain.repository.IReactiveTopicRepository;
-import io.github.roony11_1.kafka_admin_service.infrastructure.kafka.KafkaProperties;
 import lombok.RequiredArgsConstructor;
 import reactor.core.publisher.Mono;
 
@@ -18,7 +17,6 @@ import reactor.core.publisher.Mono;
 public class TopicService 
 {
     private final IReactiveTopicRepository topicReactiveRepository;
-    private final KafkaProperties kafkaProperties;
 
     public Mono<List<Topic>> listTopics()
     {
@@ -27,25 +25,13 @@ public class TopicService
 
     public Mono<Topic> createTopic(Topic topic)
     {
-        final int partitionValue = topic.getPartitions() > 0 ? 
-            topic.getPartitions() : kafkaProperties.admin().defaults().partitions();
-
-        final int replicationFactorValue = topic.getReplicationFactor() > 0 ? 
-            topic.getReplicationFactor() : kafkaProperties.admin().defaults().replicationFactor();
-
-        final Topic configuredTopic = new Topic(
-            topic.getName(),
-            partitionValue,
-            replicationFactorValue
-        );
-
         return topicReactiveRepository.existsByName(topic.getName())
             .flatMap(exists ->
             {
                 if (exists)
                     return Mono.error(new TopicExistsException("Topic already exists: " + topic.getName()));
 
-                return topicReactiveRepository.save(configuredTopic);
+                return topicReactiveRepository.save(topic);
             });
     }
 

@@ -35,14 +35,19 @@ public class KafkaReactiveTopicRepository implements IReactiveTopicRepository
     @Override
     public Mono<Topic> save(Topic topic) 
     {
-        return existsByName(topic.getName())
+        final String name = topic.getName();
+        final int partitions = topic.getPartitions();
+        final short replicationFactor = (short) topic.getReplicationFactor();
+
+        return existsByName(name)
             .flatMap(exists -> 
             {
                 if (exists)
                     return update(topic);
 
-                return create(topic.getName(), topic.getPartitions(), (short) topic.getReplicationFactor());
-            });
+                return create(name, partitions, replicationFactor);
+            })
+            .then(findByName(name));
     }
 
     @Override
@@ -105,11 +110,9 @@ public class KafkaReactiveTopicRepository implements IReactiveTopicRepository
                 if (topic.getPartitions() == currentTopic.getPartitions())
                     return Mono.just(currentTopic);
 
-                currentTopic.aumentarParticiones(topic.getPartitions() - currentTopic.getPartitions());
-
                 return Mono.fromCompletionStage(() -> kafkaAdminClient.createPartitions(
-                    Map.of(topic.getName(), NewPartitions.increaseTo(currentTopic.getPartitions()))).all().toCompletionStage())
-                .thenReturn(currentTopic);
+                    Map.of(topic.getName(), NewPartitions.increaseTo(topic.getPartitions()))).all().toCompletionStage())
+                .then(findByName(topic.getName()));
             });
     }
 
