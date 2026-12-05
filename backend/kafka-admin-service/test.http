@@ -1,3 +1,4 @@
+
 @baseUrl = http://localhost:8080
 @apiPrefix = {{baseUrl}}/api/v1/kafka/admin
 
@@ -7,7 +8,7 @@
 GET {{apiPrefix}}/topics
 Accept: application/json
 
-### Crear un topic
+### Crear un topic con valores por defecto
 POST {{apiPrefix}}/topics
 Content-Type: application/json
 Accept: application/json
@@ -16,6 +17,28 @@ Accept: application/json
     "name": "{{topicName}}"
 }
 
-### Consultar un topic específico (pendiente de implementar)
+### Crear un topic con configuración personalizada
+POST {{apiPrefix}}/topics
+Content-Type: application/json
+Accept: application/json
+
+{
+    "name": "{{topicName}}",
+    "partitions": 4,
+    "replicationFactor": 1
+}
+
+### Consultar un topic específico
 GET {{apiPrefix}}/topics/{{topicName}}
+Accept: application/json
+
+### Consultar descripción de un topic
+GET {{apiPrefix}}/topics/{{topicName}}/description
+Accept: application/json
+
+### Comprobar existencia de un topic
+HEAD {{apiPrefix}}/topics/{{topicName}}
+
+### Eliminar un topic
+DELETE {{apiPrefix}}/topics/{{topicName}}
 Accept: application/json
