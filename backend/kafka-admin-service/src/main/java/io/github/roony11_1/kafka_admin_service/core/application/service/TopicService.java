@@ -15,7 +15,7 @@ public class TopicService
 {
     private final IReactiveTopicRepository topicReactiveRepository;
 
-    public Mono<List<Topic>> listTopic()
+    public Mono<List<Topic>> listTopics()
     {
         return topicReactiveRepository.findAll();
     }
