@@ -1,0 +1,80 @@
+
+@baseUrl = http://localhost:8080
+@apiPrefix = {{baseUrl}}/api/v1/kafka/admin
+
+@topicName = productos360.eventos.prueba
+@groupId = my-consumer-group
+@brokerId = 0
+
+### Listar todos los topics
+GET {{apiPrefix}}/topics
+Accept: application/json
+
+### Crear un topic (sin kafkaDefaults, se envían valores explícitos)
+POST {{apiPrefix}}/topics
+Content-Type: application/json
+Accept: application/json
+
+{
+    "name": "{{topicName}}",
+    "partitions": 3,
+    "replicationFactor": 1
+}
+
+### Crear un topic con configuración personalizada
+POST {{apiPrefix}}/topics
+Content-Type: application/json
+Accept: application/json
+
+{
+    "name": "{{topicName}}",
+    "partitions": 4,
+    "replicationFactor": 1
+}
+
+### Consultar un topic específico
+GET {{apiPrefix}}/topics/{{topicName}}
+Accept: application/json
+
+### Consultar descripción de un topic
+GET {{apiPrefix}}/topics/{{topicName}}/description
+Accept: application/json
+
+### Comprobar existencia de un topic
+HEAD {{apiPrefix}}/topics/{{topicName}}
+
+### Eliminar un topic
+DELETE {{apiPrefix}}/topics/{{topicName}}
+Accept: application/json
+
+### Listar todos los consumer groups
+GET {{apiPrefix}}/consumer-groups
+Accept: application/json
+
+### Consultar un consumer group específico
+GET {{apiPrefix}}/consumer-groups/{{groupId}}
+Accept: application/json
+
+### Consultar descripción de un consumer group
+GET {{apiPrefix}}/consumer-groups/{{groupId}}/description
+Accept: application/json
+
+### Consultar offsets de un consumer group
+GET {{apiPrefix}}/consumer-groups/{{groupId}}/offsets
+Accept: application/json
+
+### Eliminar un consumer group
+DELETE {{apiPrefix}}/consumer-groups/{{groupId}}
+Accept: application/json
+
+### Consultar descripción del cluster
+GET {{apiPrefix}}/cluster
+Accept: application/json
+
+### Listar brokers del cluster
+GET {{apiPrefix}}/cluster/brokers
+Accept: application/json
+
+### Consultar un broker específico
+GET {{apiPrefix}}/cluster/brokers/{{brokerId}}
+Accept: application/json

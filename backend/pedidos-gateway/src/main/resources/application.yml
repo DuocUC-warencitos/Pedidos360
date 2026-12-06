@@ -41,6 +41,11 @@ spring:
               predicates:
                 - Path=/api/admin/rabbit/**
 
+            - id: kafka-admin-service
+              uri: ${KAFKA_ADMIN_SERVICE_HOST:http://kafka-admin-service:8080}
+              predicates:
+                - Path=/api/v1/kafka/admin/**
+
             - id: metricas-admin-service
               uri: ${RABBIT_SERVICE_HOST:http://rabbit-admin-service:8080}
               predicates:

@@ -4,10 +4,11 @@
     Levanta TODA la infraestructura Pedidos360: terraform apply + despliegue de las EC2.
 .DESCRIPTION
     1. terraform init (si hace falta) + terraform apply (RDS x2, EC2 pedidos, producto,
-       rabbit cluster, rabbit-admin, cluster Kafka de 3 brokers y analytics-service).
+       rabbit cluster, rabbit-admin, cluster Kafka de 3 brokers, analytics-service
+       y kafka-admin-service).
     2. Despliega por SSH, en orden: cluster Kafka -> cluster RabbitMQ ->
        rabbit-admin-service -> producto-service -> pedidos-service ->
-       analytics-service (sube compose + .env generado).
+       analytics-service -> kafka-admin-service (sube compose + .env generado).
     3. Imprime un resumen con URLs y connection strings (sin passwords).
 
     Por defecto los clusters Kafka y RabbitMQ se recrean desde cero (se borran
@@ -75,33 +76,37 @@ $scriptArgs = @{ EnvDeployFile = $comun.Path; TerraformExe = $Exe; SshUser = $Ss
 if ($KeyPath) { $scriptArgs["KeyPath"] = $KeyPath }
 
 if (-not $SkipKafka) {
-    Write-Host "==> [1/6] Cluster Kafka (3 brokers KRaft)"
+    Write-Host "==> [1/7] Cluster Kafka (3 brokers KRaft)"
     $kafkaArgs = @{} + $scriptArgs
     if ($KeepData) { $kafkaArgs["KeepData"] = $true }
     & (Join-Path $PSScriptRoot "deploy-kafka-cluster.ps1") @kafkaArgs
     Write-Host ""
 }
 
-Write-Host "==> [2/6] Cluster RabbitMQ (rabbit1 + rabbit2)"
+Write-Host "==> [2/7] Cluster RabbitMQ (rabbit1 + rabbit2)"
 $rabbitArgs = @{} + $scriptArgs
 if ($KeepData) { $rabbitArgs["KeepData"] = $true }
 & (Join-Path $PSScriptRoot "deploy-rabbit-cluster.ps1") @rabbitArgs
 
 Write-Host ""
-Write-Host "==> [3/6] rabbit-admin-service"
+Write-Host "==> [3/7] rabbit-admin-service"
 & (Join-Path $PSScriptRoot "deploy-rabbit-admin.ps1") @scriptArgs
 
 Write-Host ""
-Write-Host "==> [4/6] producto-service"
+Write-Host "==> [4/7] producto-service"
 & (Join-Path $PSScriptRoot "deploy-producto-service.ps1") @scriptArgs
 
 Write-Host ""
-Write-Host "==> [5/6] pedidos-service"
+Write-Host "==> [5/7] pedidos-service"
 & (Join-Path $PSScriptRoot "deploy-pedidos-service.ps1") @scriptArgs
 
 Write-Host ""
-Write-Host "==> [6/6] analytics-service (Kafka Streams)"
+Write-Host "==> [6/7] analytics-service (Kafka Streams)"
 & (Join-Path $PSScriptRoot "deploy-analytics-service.ps1") @scriptArgs
+
+Write-Host ""
+Write-Host "==> [7/7] kafka-admin-service"
+& (Join-Path $PSScriptRoot "deploy-kafka-admin.ps1") @scriptArgs
 
 Write-Host ""
 Write-Host "================= RESUMEN ================="
@@ -122,6 +127,7 @@ $rows = [ordered]@{
     "pedidos-service"      = "http://${pedidosIp}:8080"
     "producto-service"     = "http://${productoIp}:8080"
     "analytics-service"    = "http://${analiticasIp}:8080"
+    "kafka-admin-service"  = "http://$(Get-TerraformOutput -Name "ec2_kafka_admin_public_ip" -Exe $Exe -TerraformDir $TerraformDir):8080"
     "RDS pedidos (jdbc)"   = $jdbcPedidos
     "RDS productos (jdbc)" = $jdbcProducto
 }
@@ -147,6 +153,7 @@ $healthChecks = @(
     @{ Name = "producto-service"; Url = "http://${productoIp}:8080/api/v1/productos" }
     @{ Name = "rabbit-admin-service"; Url = "http://${rabbitAdminIp}:8080/api/admin/rabbit/overview" }
     @{ Name = "analytics-service"; Url = "http://${analiticasIp}:8080/actuator/health"; Accept = @(200) }
+    @{ Name = "kafka-admin-service"; Url = "http://$((Get-TerraformOutput -Name "ec2_kafka_admin_public_ip" -Exe $Exe -TerraformDir $TerraformDir)):8080/actuator/health"; Accept = @(200) }
 )
 
 $failed = @()
@@ -178,3 +185,4 @@ if ($failed.Count -gt 0) {
 
 Write-Host ""
 Write-Host "Todo verificado: servicios arriba y preflight CORS OK."
+
