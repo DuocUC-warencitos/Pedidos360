@@ -22,6 +22,15 @@
             </a>
 
             <a
+                routerLink="/admin/kafka"
+                routerLinkActive="activo"
+                [routerLinkActiveOptions]="{ exact: true }"
+                class="px-5 py-2.5 rounded-lg text-muted no-underline font-bold transition hover:text-[#1f2937] hover:bg-[#f3f4f6] hover:-translate-y-px [&.activo]:bg-[#4055ba] [&.activo]:text-white"
+            >
+                Kafka
+            </a>
+
+            <a
                 routerLink="/admin/productos"
                 routerLinkActive="activo"
                 [routerLinkActiveOptions]="{ exact: false }"

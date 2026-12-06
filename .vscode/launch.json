@@ -51,6 +51,16 @@
       "projectName": "producto-service",
       "args": "",
       "envFile": "${workspaceFolder}/.env"
+    },
+    {
+      "type": "java",
+      "name": "Spring Boot-KafkaAdminServiceApplication<kafka-admin-service>",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "mainClass": "io.github.roony11_1.kafka_admin_service.KafkaAdminServiceApplication",
+      "projectName": "kafka-admin-service",
+      "args": "",
+      "envFile": "${workspaceFolder}/.env"
     }
   ]
 }
