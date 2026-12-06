@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.convert.converter.Converter;
@@ -13,10 +14,10 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.web.server.ServerHttpSecurity;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.oauth2.jwt.BadJwtException;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
 import org.springframework.security.oauth2.jwt.ReactiveJwtDecoders;
+import org.springframework.security.oauth2.jwt.SupplierReactiveJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.oauth2.server.resource.authentication.ReactiveJwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.ReactiveJwtGrantedAuthoritiesConverterAdapter;
@@ -24,8 +25,6 @@ import org.springframework.security.web.server.SecurityWebFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.reactive.CorsConfigurationSource;
 import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
-
-import reactor.core.publisher.Mono;
 
 @Configuration
 @EnableReactiveMethodSecurity
@@ -56,51 +55,16 @@ public class SecurityConfig
             );
 
         if (corsEnabled)
-        {
             configured.cors(cors -> cors.configurationSource(corsConfigurationSource()));
-        }
 
         return configured.build();
     }
 
     @Bean
-    public ReactiveJwtDecoder reactiveJwtDecoder()
+    public ReactiveJwtDecoder reactiveJwtDecoder() 
     {
-        // Decoder perezoso: no contacta al issuer al arrancar (no exige JWT_ISSUER_URI
-        // para levantar el contexto, p.ej. en tests); resuelve .well-known en el 1er uso.
-        return new ReactiveJwtDecoder()
-        {
-            private volatile ReactiveJwtDecoder delegate;
-
-            @Override
-            public Mono<Jwt> decode(String token)
-            {
-                ReactiveJwtDecoder current = delegate;
-
-                if (current == null)
-                {
-                    synchronized (this)
-                    {
-                        current = delegate;
-
-                        if (current == null)
-                        {
-                            try
-                            {
-                                current = ReactiveJwtDecoders.fromIssuerLocation(issuerUri);
-                                delegate = current;
-                            }
-                            catch (RuntimeException exception)
-                            {
-                                return Mono.error(new BadJwtException("No se pudo resolver el issuer JWT", exception));
-                            }
-                        }
-                    }
-                }
-
-                return current.decode(token);
-            }
-        };
+        // Proveedor lazy
+        return new SupplierReactiveJwtDecoder(() -> ReactiveJwtDecoders.fromIssuerLocation(issuerUri));
     }
 
     @Bean
@@ -116,6 +80,11 @@ public class SecurityConfig
             if (roles != null)
             {
                 roles.stream()
+                    .filter(java.util.Objects::nonNull)
+                    .map(String::trim)
+                    .filter(role -> !role.isEmpty())
+                    .map(role -> role.startsWith("ROLE_") ? role.substring("ROLE_".length()) : role)
+                    .map(role -> role.toUpperCase(java.util.Locale.ROOT))
                     .map(role -> (GrantedAuthority) new SimpleGrantedAuthority("ROLE_" + role))
                     .forEach(authorities::add);
             }
@@ -132,6 +101,9 @@ public class SecurityConfig
     }
 
     @Bean
+    @ConditionalOnProperty(
+        name = "app.security.cors.enabled",
+        havingValue = "true")
     public CorsConfigurationSource corsConfigurationSource()
     {
         CorsConfiguration config = new CorsConfiguration();
@@ -142,9 +114,7 @@ public class SecurityConfig
         config.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-
         source.registerCorsConfiguration("/**", config);
-
         return source;
     }
 }

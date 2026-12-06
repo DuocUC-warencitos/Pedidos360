@@ -37,7 +37,6 @@ public class ClusterController
                 .toList());
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'OPERADOR')")
     public Mono<ResponseEntity<ClusterResponse>> describeCluster()
     {
         return clusterService.describeCluster()
@@ -46,7 +45,6 @@ public class ClusterController
     }
 
     @GetMapping("/brokers")
-    @PreAuthorize("hasAnyRole('ADMIN', 'OPERADOR')")
     public Mono<ResponseEntity<List<BrokerResponse>>> findBrokers()
     {
         return clusterService.findBrokers()
@@ -57,7 +55,6 @@ public class ClusterController
     }
 
     @GetMapping("/brokers/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'OPERADOR')")
     public Mono<ResponseEntity<BrokerResponse>> findBroker(@PathVariable int id)
     {
         return clusterService.findBroker(id)

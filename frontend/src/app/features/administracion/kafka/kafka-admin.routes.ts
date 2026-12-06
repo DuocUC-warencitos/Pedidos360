@@ -6,7 +6,7 @@ export const kafkaAdminRoutes: Routes = [
 	{
 		path: '',
 		canActivate: [roleGuard],
-		data: { roles: ['ADMIN', 'OPERADOR'] },
+		data: { roles: [] },
 		loadComponent: () =>
 			import('./pages/kafka-admin-page').then((m) => m.KafkaAdminPage),
 	},

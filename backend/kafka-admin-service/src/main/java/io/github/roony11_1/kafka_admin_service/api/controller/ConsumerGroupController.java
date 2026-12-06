@@ -48,7 +48,6 @@ public class ConsumerGroupController
         new ConsumerGroupOffsetResponse(offset.getTopic(), offset.getPartition(), offset.getOffset(), offset.getMetadata());
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'OPERADOR')")
     public Mono<ResponseEntity<List<ConsumerGroupResponse>>> listConsumerGroups()
     {
         return consumerGroupService.findAll()
@@ -59,7 +58,6 @@ public class ConsumerGroupController
     }
 
     @GetMapping("/{groupId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'OPERADOR')")
     public Mono<ResponseEntity<ConsumerGroupResponse>> findById(@PathVariable String groupId)
     {
         return consumerGroupService.findById(groupId)
@@ -68,7 +66,6 @@ public class ConsumerGroupController
     }
 
     @GetMapping("/{groupId}/description")
-    @PreAuthorize("hasAnyRole('ADMIN', 'OPERADOR')")
     public Mono<ResponseEntity<ConsumerGroupDescriptionResponse>> describeConsumerGroup(@PathVariable String groupId)
     {
         return consumerGroupService.describe(groupId)
@@ -77,7 +74,6 @@ public class ConsumerGroupController
     }
 
     @GetMapping("/{groupId}/offsets")
-    @PreAuthorize("hasAnyRole('ADMIN', 'OPERADOR')")
     public Mono<ResponseEntity<List<ConsumerGroupOffsetResponse>>> listConsumerGroupOffsets(@PathVariable String groupId)
     {
         return consumerGroupService.findOffsets(groupId)
@@ -88,7 +84,6 @@ public class ConsumerGroupController
     }
 
     @DeleteMapping("/{groupId}")
-    @PreAuthorize("hasRole('ADMIN')")
     public Mono<ResponseEntity<Void>> deleteConsumerGroup(@PathVariable String groupId)
     {
         return consumerGroupService.delete(groupId)

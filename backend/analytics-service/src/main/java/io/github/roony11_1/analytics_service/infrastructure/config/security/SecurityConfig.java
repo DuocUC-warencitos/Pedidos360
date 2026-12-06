@@ -44,7 +44,6 @@ public class SecurityConfig
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception
     {
         http
-            .cors(Customizer.withDefaults())
             .csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(s -> s
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
@@ -113,8 +112,7 @@ public class SecurityConfig
     @Bean
     @ConditionalOnProperty(
         name = "app.security.cors.enabled",
-        havingValue = "true"
-    )
+        havingValue = "true")
     public CorsConfigurationSource corsConfigurationSource()
     {
         CorsConfiguration config = new CorsConfiguration();
