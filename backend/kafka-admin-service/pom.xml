@@ -39,6 +39,12 @@
 			<artifactId>spring-boot-starter-webflux</artifactId>
 		</dependency>
 
+		<!-- Salud /actuator/health (permitAll en SecurityConfig; usado por ECS/load balancer y deploy) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+
 		<!-- Seguridad JWT / OAuth2 Resource Server (reactivo) -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

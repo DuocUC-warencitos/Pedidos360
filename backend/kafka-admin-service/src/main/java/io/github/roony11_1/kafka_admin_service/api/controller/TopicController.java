@@ -53,6 +53,7 @@ public class TopicController
     };
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN','OPERADOR')")
     public Mono<ResponseEntity<List<TopicResponse>>> listTopics()
     {
         return topicService.listTopics()
@@ -63,6 +64,7 @@ public class TopicController
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public Mono<ResponseEntity<TopicResponse>> createTopic(@RequestBody  TopicRequest request)
     {
         return topicService.createTopic(new Topic(request.name(), request.partitions(), request.replicationFactor()))
@@ -71,6 +73,7 @@ public class TopicController
     }
 
     @DeleteMapping("/{name}")
+    @PreAuthorize("hasRole('ADMIN')")
     public Mono<ResponseEntity<Void>> deleteTopic(@PathVariable String name)
     {
         return topicService.deleteTopic(name)
@@ -78,6 +81,7 @@ public class TopicController
     }
 
     @GetMapping("/{name}")
+    @PreAuthorize("hasAnyRole('ADMIN','OPERADOR')")
     public Mono<ResponseEntity<TopicResponse>> findByName(@PathVariable String name)
     {
         return topicService.findByName(name)
@@ -86,6 +90,7 @@ public class TopicController
     }
 
     @RequestMapping(value = "/{name}", method = RequestMethod.HEAD)
+    @PreAuthorize("hasAnyRole('ADMIN','OPERADOR')")
     public Mono<ResponseEntity<Void>> existsByName(@PathVariable String name)
     {
         return topicService.existsTopic(name)
@@ -94,6 +99,7 @@ public class TopicController
     }
 
     @GetMapping("/{name}/description")
+    @PreAuthorize("hasAnyRole('ADMIN','OPERADOR')")
     public Mono<ResponseEntity<TopicDescriptionResponse>> describeTopic(@PathVariable String name)
     {
         return topicService.describeTopic(name)
