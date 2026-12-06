@@ -128,3 +128,13 @@ output "kafka_ui_url" {
   description = "Kafka UI en el broker 3 (solo accesible desde admin_cidr)"
   value       = "http://${aws_instance.kafka[2].public_ip}:8080"
 }
+
+# ---------- Kafka admin ----------
+output "ec2_kafka_admin_public_ip" {
+  description = "IP publica de kafka-admin-service (SSH y deploy)"
+  value       = aws_instance.kafka_admin.public_ip
+}
+
+output "ec2_kafka_admin_private_ip" {
+  value = aws_instance.kafka_admin.private_ip
+}

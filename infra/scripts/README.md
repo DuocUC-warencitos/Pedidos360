@@ -23,6 +23,7 @@ Scripts PowerShell de despliegue. Todos cargan `_comun.ps1` para leer
 | `deploy-producto-service.ps1` | `producto-service` |
 | `deploy-pedidos-service.ps1` | `pedidos-service` |
 | `deploy-analytics-service.ps1` | `analytics-service` (Kafka Streams) |
+| `deploy-kafka-admin.ps1` | `kafka-admin-service` (usa imagen GHCR del pipeline) |
 
 ## `deploy-all.ps1`
 

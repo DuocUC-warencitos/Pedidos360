@@ -365,6 +365,55 @@ resource "aws_apigatewayv2_route" "rabbit_admin_root_options" {
   target    = "integrations/${aws_apigatewayv2_integration.rabbit_admin_root[each.key].id}"
 }
 
+# ──────────────────────────────────────────────────────────────
+# KAFKA ADMIN (kafka-admin-service /api/v1/kafka/admin)
+# ──────────────────────────────────────────────────────────────
+
+resource "aws_apigatewayv2_integration" "kafka_admin_root" {
+  api_id                 = aws_apigatewayv2_api.main.id
+  integration_type       = "HTTP_PROXY"
+  integration_method     = "ANY"
+  integration_uri        = "http://${aws_instance.kafka_admin.public_ip}:8080/api/v1/kafka/admin"
+  payload_format_version = "1.0"
+}
+
+resource "aws_apigatewayv2_integration" "kafka_admin" {
+  api_id                 = aws_apigatewayv2_api.main.id
+  integration_type       = "HTTP_PROXY"
+  integration_method     = "ANY"
+  integration_uri        = "http://${aws_instance.kafka_admin.public_ip}:8080/api/v1/kafka/admin/{proxy}"
+  payload_format_version = "1.0"
+}
+
+resource "aws_apigatewayv2_route" "kafka_admin_root" {
+  api_id             = aws_apigatewayv2_api.main.id
+  route_key          = "ANY /api/v1/kafka/admin"
+  target             = "integrations/${aws_apigatewayv2_integration.kafka_admin_root.id}"
+  authorizer_id      = aws_apigatewayv2_authorizer.jwt.id
+  authorization_type = "JWT"
+}
+
+resource "aws_apigatewayv2_route" "kafka_admin" {
+  api_id             = aws_apigatewayv2_api.main.id
+  route_key          = "ANY /api/v1/kafka/admin/{proxy+}"
+  target             = "integrations/${aws_apigatewayv2_integration.kafka_admin.id}"
+  authorizer_id      = aws_apigatewayv2_authorizer.jwt.id
+  authorization_type = "JWT"
+}
+
+# Preflight CORS sin autorizacion
+resource "aws_apigatewayv2_route" "kafka_admin_root_options" {
+  api_id    = aws_apigatewayv2_api.main.id
+  route_key = "OPTIONS /api/v1/kafka/admin"
+  target    = "integrations/${aws_apigatewayv2_integration.kafka_admin_root.id}"
+}
+
+resource "aws_apigatewayv2_route" "kafka_admin_options" {
+  api_id    = aws_apigatewayv2_api.main.id
+  route_key = "OPTIONS /api/v1/kafka/admin/{proxy+}"
+  target    = "integrations/${aws_apigatewayv2_integration.kafka_admin.id}"
+}
+
 resource "aws_apigatewayv2_stage" "prod" {
   api_id      = aws_apigatewayv2_api.main.id
   name        = "prod"

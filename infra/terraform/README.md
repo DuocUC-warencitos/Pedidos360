@@ -16,6 +16,8 @@ infra/terraform/
 ├── ec2_rabbit.tf            # EC2 RabbitMQ + rabbit-admin
 ├── ec2_kafka.tf             # 3 EC2 t3.small para Kafka KRaft
 ├── ec2_analiticas.tf        # EC2 t3.small para analytics-service
+ec2_kafka_admin.tf       # EC2 kafka-admin-service
+security_kafka_admin.tf  # SG kafka-admin-service
 ├── apigw.tf                 # HTTP API + JWT Authorizer Entra ID
 ├── outputs.tf               # IPs, JDBC, API Gateway y Kafka
 ├── user_data.sh.tmpl        # bootstrap de servicios Spring
@@ -116,6 +118,28 @@ terraform output ec2_analiticas_private_ip
 `ANY /api/v1/admin/analiticas/{proxy+}` con el authorizer JWT; los `OPTIONS`
 quedan sin autorizador para el preflight CORS. El servicio se despliega con
 `infra/scripts/deploy-analytics-service.ps1`.
+
+## kafka-admin-service
+
+`ec2_kafka_admin.tf` crea **1 EC2 `t3.micro`** con el SG `ec2_kafka_admin`,
+Docker instalado por `user_data_docker.sh.tmpl` y el directorio `/opt/kafka-admin`.
+Sigue el patron de analytics/rabbit-admin: compose propio
+`infra/docker/kafka-admin-service/docker-compose.yml` + `.env`, que sube
+`infra/scripts/deploy-kafka-admin.ps1`. La imagen por defecto es
+`ghcr.io/duocuc-warencitos/kafka-admin-service:latest`, generada por el pipeline
+`.github/workflows/docker-publish.yml` (override `GHCR_IMAGE_KAFKA_ADMIN`; la
+`image` del compose es `${GHCR_IMAGE_KAFKA_ADMIN}`; `ghcr_image_kafka_admin` es el
+default de Terraform, aunque el `.env` del deploy lo fija). Conecta al cluster
+Kafka KRaft por `KAFKA_BOOTSTRAP_SERVERS` (puerto 9092 permitido por
+`security_kafka.tf` desde el SG `ec2_kafka_admin`). `JWT_ISSUER_URI`,
+`CORS_ENABLED=true`, `CORS_ALLOWED_ORIGINS`. Requiere que exista el cluster Kafka
+(3 EC2); se aplica con el resto.
+
+Outputs: `ec2_kafka_admin_public_ip`, `ec2_kafka_admin_private_ip`.
+
+`apigw.tf` expone `ANY /api/v1/kafka/admin`, `ANY /api/v1/kafka/admin/{proxy+}`
+con el authorizer JWT; los `OPTIONS` quedan sin autorizador para el preflight
+CORS. Se despliega con `infra/scripts/deploy-kafka-admin.ps1`.
 
 ## Notas EP1
 

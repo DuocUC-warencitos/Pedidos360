@@ -37,6 +37,14 @@ resource "aws_security_group" "ec2_kafka" {
   }
 
   ingress {
+    description     = "Kafka desde kafka-admin-service"
+    from_port       = 9092
+    to_port         = 9092
+    protocol        = "tcp"
+    security_groups = [aws_security_group.ec2_kafka_admin.id]
+  }
+
+  ingress {
     description = "SSH solo IP del admin"
     from_port   = 22
     to_port     = 22
